@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IGCSE French — 1 Month Study Hub</title>
+<style>
+  /* Simple, clean styles */
+  :root{--accent:#2b7a78;--muted:#666;--bg:#f7f7f9}
+  *{box-sizing:border-box;font-family:Inter, system-ui, Arial, sans-serif}
+  body{margin:0;background:var(--bg);color:#111}
+  header{background:linear-gradient(90deg,#0f7170,#2b7a78);color:white;padding:18px 20px}
+  header h1{margin:0;font-size:20px}
+  .wrap{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px;max-width:1100px;margin:18px auto}
+  nav.card, .main, .sidebar{background:white;border-radius:10px;padding:14px;box-shadow:0 6px 18px rgba(10,10,10,0.06)}
+  nav.card{height:calc(100vh - 120px);overflow:auto}
+  nav.card ul{list-style:none;padding:0;margin:0}
+  nav.card li{margin:6px 0}
+  a.link{display:block;padding:8px;border-radius:8px;text-decoration:none;color:var(--accent)}
+  a.link:hover{background:#f0fbfb}
+  .main{min-height:70vh;overflow:auto}
+  h2{margin-top:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .vocab-list{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#f2f8f8;border-radius:6px;padding:6px 8px;font-size:14px}
+  .quiz .option{display:block;margin:8px 0;padding:8px;border-radius:6px;border:1px solid #eee;cursor:pointer}
+  .quiz .option.correct{border-color:green;background:#f1fff1}
+  .quiz .option.wrong{border-color:crimson;background:#fff1f1}
+  .planner-day{display:flex;align-items:center;justify-content:space-between;padding:8px;border-bottom:1px solid #fafafa}
+  .small{font-size:13px;color:var(--muted)}
+  .sidebar{height:calc(100vh - 120px);overflow:auto}
+  .btn{display:inline-block;padding:8px 10px;border-radius:8px;background:var(--accent);color:white;text-decoration:none}
+  footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr;}.sidebar,nav.card{height:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>IGCSE French — 1 Month Study Hub</h1>
+  <div class="small">Syllabus: Listening • Reading • Writing • Speaking • Grammar & Vocabulary — 30-day accelerated plan</div>
+</header>
+
+<div class="wrap">
+  <nav class="card" id="nav">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a class="link" href="#" data-show="dashboard">Dashboard</a></li>
+      <li><a class="link" href="#" data-show="planner">30-Day Planner</a></li>
+      <li><a class="link" href="#" data-show="lessons">Lessons</a></li>
+      <li><a class="link" href="#" data-show="vocab">Vocab Flashcards</a></li>
+      <li><a class="link" href="#" data-show="listening">Listening Practice</a></li>
+      <li><a class="link" href="#" data-show="reading">Reading Practice</a></li>
+      <li><a class="link" href="#" data-show="writing">Writing Tasks</a></li>
+      <li><a class="link" href="#" data-show="speaking">Speaking Practice</a></li>
+      <li><a class="link" href="#" data-show="quizzes">Quizzes</a></li>
+      <li><a class="link" href="#" data-show="progress">Progress / Export</a></li>
+    </ul>
+    <hr>
+    <div>
+      <strong>Quick tips</strong>
+      <p class="small">Do one mock at the end of each week. For speaking, record yourself and compare. Replace listening placeholders with past-paper audio.</p>
+    </div>
+  </nav>
+
+  <main class="main" id="main">
+    <!-- Sections will be injected here -->
+  </main>
+
+  <aside class="sidebar" id="sidebar">
+    <h3>Today</h3>
+    <div id="todayTasks"></div>
+    <hr>
+    <h4>Mini-quiz</h4>
+    <div id="miniQuiz"></div>
+    <hr>
+    <h4>Progress</h4>
+    <div id="progressSummary"></div>
+    <hr>
+    <div style="text-align:center">
+      <button class="btn" id="exportBtn">Export progress</button>
+    </div>
+  </aside>
+</div>
+
+<footer>Use this site daily. Replace audio links and expand vocab lists as you progress.</footer>
+
+<script>
+/* --- Data: vocab, lessons, quizzes, planner --- */
+const data = {
+  vocab: [
+    {fr:"bonjour",en:"hello"},
+    {fr:"s'il vous plaît",en:"please"},
+    {fr:"merci",en:"thank you"},
+    {fr:"au revoir",en:"goodbye"},
+    {fr:"mère",en:"mother"},
+    {fr:"père",en:"father"},
+    {fr:"école",en:"school"},
+    {fr:"devoirs",en:"homework"}
+  ],
+  lessons: {
+    "basics": {
+      title:"Basics & Present Tense",
+      content: `<p><strong>Present tense regular verbs:</strong> -er (parler), -ir (finir), -re (vendre). Example: Je parle, Tu parles, Il/Elle parle.</p>
+                <p><strong>Useful phrase bank:</strong> Bonjour, Comment ça va?, Je m'appelle..., J'habite à..., J'ai ... ans.</p>`
+    },
+    "past": {
+      title:"Past (Passé Composé & Imparfait)",
+      content: `<p><strong>Passé composé:</strong> auxiliary (avoir/être) + past participle. Ex: J'ai mangé.</p>
+                <p><strong>Imparfait:</strong> ongoing/habitual past. Ex: Quand j'étais jeune, je jouais au foot.</p>`
+    },
+    "writing": {
+      title:"Writing: Formal letter & Article",
+      content: `<p>Structure for a formal letter: Greeting, Intro, Body (2 paragraphs), Conclusion, Formal closing. Target: 120-150 words.</p>`
+    }
+  },
+  quizzes: [
+    {
+      id:"q1",
+      type:"mcq",
+      question:"What is the French for 'thank you'?",
+      options:[{t:"merci",correct:true},{t:"bonjour"},{t:"s'il vous plaît"},{t:"au revoir"}]
+    },
+    {
+      id:"q2",
+      type:"mcq",
+      question:"Choose the correct past participle of 'manger'.",
+      options:[{t:"mangé",correct:true},{t:"mange",},{t:"mangée"},{t:"mangent"}]
+    }
+  ],
+  plannerDays: Array.from({length:30}).map((_,i)=>({
+    day:i+1,
+    title: `Day ${i+1}`,
+    tasks:[
+      "Vocabulary: 20 new words",
+      "Grammar drill: 20 min",
+      "Listening: 20 min",
+      "Writing/speaking: 20 min",
+      "Mini quiz / review 10 min"
+    ]
+  }))
+};
+
+/* --- Local progress state --- */
+const state = {
+  completedTasks: JSON.parse(localStorage.getItem('igcseFR_completed')||'{}'),
+  quizResults: JSON.parse(localStorage.getItem('igcseFR_quiz')||'{}')
+};
+
+/* --- Helper: render sections --- */
+function showSection(name){
+  const main = document.getElementById('main');
+  main.innerHTML = ''; // clear
+  if(name==='dashboard'){
+    main.innerHTML = renderDashboard();
+  } else if(name==='planner'){
+    main.innerHTML = renderPlanner();
+  } else if(name==='lessons'){
+    main.innerHTML = renderLessons();
+  } else if(name==='vocab'){
+    main.innerHTML = renderVocab();
+  } else if(name==='listening'){
+    main.innerHTML = renderListening();
+  } else if(name==='reading'){
+    main.innerHTML = renderReading();
+  } else if(name==='writing'){
+    main.innerHTML = renderWriting();
+  } else if(name==='speaking'){
+    main.innerHTML = renderSpeaking();
+  } else if(name==='quizzes'){
+    main.innerHTML = renderQuizzes();
+  } else if(name==='progress'){
+    main.innerHTML = renderProgress();
+  } else {
+    main.innerHTML = '<h2>Welcome</h2><p>Select a section from the left.</p>';
+  }
+}
+
+/* --- Renderers --- */
+function renderDashboard(){
+  return `
+    <h2>Dashboard</h2>
+    <p class="small">Follow the 30-day schedule. Complete each day's checklist and use the quizzes & mocks.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Quick grammar checklist</h3>
+        <ul>
+          <li>Present tense (regular & irregular)</li>
+          <li>Passé composé & imparfait</li>
+          <li>Near future & conditional basics</li>
+          <li>Adjective agreement & pronouns</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Exam strategy</h3>
+        <ol>
+          <li>Listening: read questions first — note keywords</li>
+          <li>Reading: scan text, then read carefully</li>
+          <li>Writing: plan 5 minutes, check 10 minutes</li>
+          <li>Speaking: use varied tenses, justify opinions</li>
+        </ol>
+      </div>
+    </div>
+  `;
+}
+
+function renderPlanner(){
+  const items = data.plannerDays.map(d=>{
+    const done = state.completedTasks[d.day] ? '✅' : '⬜';
+    return `<div class="planner-day">
+      <div><strong>Day ${d.day}</strong><div class="small">${d.tasks.slice(0,2).join(' • ')}</div></div>
+      <div><button data-day="${d.day}" class="btn small markBtn">${done}</button></div>
+    </div>`;
+  }).join('');
+  return `<h2>30-Day Planner</h2><p class="small">Click ✅ to mark a day complete.</p>${items}`;
+}
+
+function renderLessons(){
+  return `
+  <h2>Lessons</h2>
+  <div class="grid2">
+    <div>
+      <h3>${data.lessons.basics.title}</h3>
+      ${data.lessons.basics.content}
+      <h4>Key verbs (present)</h4>
+      <div class="vocab-list">
+        <span class="chip">parler — to speak</span>
+        <span class="chip">finir — to finish</span>
+        <span class="chip">vendre — to sell</span>
+        <span class="chip">être — to be</span>
+        <span class="chip">avoir — to have</span>
+      </div>
+    </div>
+    <div>
+      <h3>${data.lessons.past.title}</h3>
+      ${data.lessons.past.content}
+      <h4>Quick exercises</h4>
+      <ol>
+        <li>Conjugate <em>aller</em> in present.</li>
+        <li>Write 3 sentences in passé composé (30 sec each).</li>
+      </ol>
+    </div>
+  </div>
+  <hr>
+  <h3>${data.lessons.writing.title}</h3>
+  ${data.lessons.writing.content}
+  `;
+}
+
+function renderVocab(){
+  const chips = data.vocab.map(v=>`<span class="chip" title="${v.en}">${v.fr}</span>`).join('');
+  return `<h2>Vocab Flashcards</h2>
+    <p class="small">Click a word to see the meaning and mark as learned.</p>
+    <div id="vocabWrap">${chips}</div>
+    <hr>
+    <button class="btn" id="shuffleVocab">Shuffle & Quiz 10</button>
+  `;
+}
+
+function renderListening(){
+  return `<h2>Listening Practice</h2>
+    <p class="small">Replace the sample audio src with IGCSE past paper audio for real practice.</p>
+    <div>
+      <h4>Sample clip: Short dialogue</h4>
+      <audio controls src=""></audio>
+      <ol>
+        <li>Question: Où vont-ils? (Where are they going?)</li>
+        <li>Question: À quelle heure part le bus? (What time...?)</li>
+      </ol>
+    </div>
+  `;
+}
+
+function renderReading(){
+  return `<h2>Reading Practice</h2>
+    <p class="small">Read short texts, identify main idea & answer comprehension questions.</p>
+    <article>
+      <h4>Texte court</h4>
+      <p>Je m'appelle Amélie. J'habite à Lyon. J'aime le sport et la musique. Pendant le week-end, je joue au tennis avec mes amis.</p>
+      <ol>
+        <li>Où habite Amélie?</li>
+        <li>Qu'est-ce qu'elle aime faire le week-end?</li>
+      </ol>
+    </article>
+  `;
+}
+
+function renderWriting(){
+  return `<h2>Writing Tasks</h2>
+    <p class="small">Timed writing: 30–45 min practice. Use the rubric below to self-assess.</p>
+    <h4>Task: Formal letter (120-150 words)</h4>
+    <p><em>Scenario:</em> Write to your exchange partner to explain your school and daily routine.</p>
+    <textarea id="writingAnswer" rows="8" style="width:100%"></textarea>
+    <p style="margin-top:8px"><button class="btn" id="submitWriting">Self-mark with rubric</button></p>
+    <div id="writingFeedback"></div>
+    <hr>
+    <h4>Rubric (simple)</h4>
+    <ul>
+      <li>Grammar accuracy (0-10)</li>
+      <li>Range of vocabulary (0-5)</li>
+      <li>Task response & organisation (0-5)</li>
+    </ul>
+  `;
+}
+
+function renderSpeaking(){
+  return `<h2>Speaking Practice</h2>
+    <p class="small">Use phone recorder to capture your answers and compare.</p>
+    <h4>Mock card generator</h4>
+    <div>
+      <button class="btn" id="genCard">Generate speaking card</button>
+      <div id="speakingCard" style="margin-top:10px"></div>
+    </div>
+    <hr>
+    <h4>Example prompts</h4>
+    <ul>
+      <li>Décris ta famille. (30s - 1 min)</li>
+      <li>Parle d'un film que tu as vu récemment. (1-2 min)</li>
+      <li>Que ferais-tu si tu gagnais à la loterie? (conditional)</li>
+    </ul>
+  `;
+}
+
+function renderQuizzes(){
+  const qhtml = data.quizzes.map(q=>`<div class="card quiz" id="${q.id}">
+    <h4>${q.question}</h4>
+    ${q.options.map((o,idx)=>`<div class="option" data-q="${q.id}" data-idx="${idx}">${o.t}</div>`).join('')}
+  </div>`).join('');
+  return `<h2>Quizzes</h2><p class="small">Click an option to answer.</p>${qhtml}`;
+}
+
+function renderProgress(){
+  const doneCount = Object.keys(state.completedTasks).length;
+  const total = data.plannerDays.length;
+  const quizPassed = Object.values(state.quizResults).filter(v=>v.passed).length;
+  return `<h2>Progress & Export</h2>
+    <p class="small">Days completed: ${doneCount}/${total}</p>
+    <p class="small">Quizzes passed: ${quizPassed}/${data.quizzes.length}</p>
+    <button class="btn" id="clearProgress">Clear progress</button>
+  `;
+}
+
+/* --- Sidebar elements --- */
+function renderToday(){
+  const d = new Date();
+  const dayNum = ( (Math.floor((Date.now() - new Date(d.getFullYear(),0,1))/86400000) % 30) + 1 ); // simple rotating pick
+  const plan = data.plannerDays[dayNum-1];
+  const tasks = plan.tasks.map((t,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0">
+    <div>${t}</div>
+    <div><input type="checkbox" data-day="${plan.day}" data-task="${i}" ${state.completedTasks[plan.day] ? 'checked' : ''}></div>
+  </div>`).join('');
+  document.getElementById('todayTasks').innerHTML = `<strong>Day ${plan.day}</strong><div class="small">${plan.title}</div>${tasks}`;
+}
+
+/* --- Mini-quiz in sidebar --- */
+function renderMiniQuiz(){
+  const q = data.quizzes[0];
+  const opts = q.options.map((o,idx)=>`<div class="option" data-q="${q.id}" data-idx="${idx}">${o.t}</div>`).join('');
+  document.getElementById('miniQuiz').innerHTML = `<div class="quiz"><strong>${q.question}</strong>${opts}</div>`;
+}
+
+/* --- Progress summary --- */
+function updateProgressSummary(){
+  const doneCount = Object.keys(state.completedTasks).length;
+  const total = data.plannerDays.length;
+  document.getElementById('progressSummary').innerHTML = `<div><strong>${doneCount}/${total}</strong> days complete</div>`;
+}
+
+/* --- Event wiring --- */
+document.addEventListener('click', (e)=>{
+  // navigation
+  if(e.target.matches('a.link')){
+    e.preventDefault();
+    showSection(e.target.dataset.show);
+  }
+  // planner mark button
+  if(e.target.matches('.markBtn')){
+    const day = e.target.dataset.day;
+    if(state.completedTasks[day]) delete state.completedTasks[day];
+    else state.completedTasks[day] = true;
+    localStorage.setItem('igcseFR_completed', JSON.stringify(state.completedTasks));
+    showSection('planner');
+    updateProgressSummary();
+  }
+  // vocab chip click (show translation)
+  if(e.target.matches('.chip')){
+    const text = e.target.textContent;
+    const found = data.vocab.find(v=>v.fr===text);
+    alert(`${found.fr} — ${found.en}`);
+  }
+  // mini-quiz / quiz options
+  if(e.target.matches('.option')){
+    const qid = e.target.dataset.q;
+    const q = data.quizzes.find(x=>x.id===qid) || data.quizzes[0];
+    const idx = Number(e.target.dataset.idx);
+    const choice = q.options[idx];
+    // visual feedback
+    const parent = e.target.parentElement;
+    Array.from(parent.querySelectorAll('.option')).forEach(o=>o.classList.remove('correct','wrong'));
+    if(choice && choice.correct){
+      e.target.classList.add('correct');
+      state.quizResults[qid] = {passed:true, at:new Date().toISOString()};
+      alert('Correct ✅');
+    } else {
+      e.target.classList.add('wrong');
+      state.quizResults[qid] = {passed:false, at:new Date().toISOString()};
+      alert('Not quite — check the lesson on that topic.');
+    }
+    localStorage.setItem('igcseFR_quiz', JSON.stringify(state.quizResults));
+    updateProgressSummary();
+  }
+  // export progress
+  if(e.target.id==='exportBtn'){
+    const payload = {
+      completedDays: state.completedTasks,
+      quizResults: state.quizResults,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'igcseFR_progress.json'; a.click();
+    URL.revokeObjectURL(url);
+  }
+  // generate speaking card
+  if(e.target.id==='genCard'){
+    const topics = [
+      "Décris ta famille.",
+      "Parle de ta routine scolaire.",
+      "Quel est ton film préféré et pourquoi?",
+      "Parle d'un voyage que tu as fait."
+    ];
+    const t = topics[Math.floor(Math.random()*topics.length)];
+    document.getElementById('speakingCard').innerHTML = `<div style="padding:10px;border:1px dashed #ddd">${t}<div class="small" style="margin-top:8px">Preparation: 1 minute — Talk 1-2 minutes</div></div>`;
+  }
+  // submit writing
+  if(e.target.id==='submitWriting'){
+    const txt = document.getElementById('writingAnswer').value.trim();
+    if(!txt){ alert('Write something first. Aim 120-150 words.'); return; }
+    const words = txt.split(/\s+/).length;
+    // naive grammar score: length-based + basic checks
+    let grammar = Math.min(10, Math.max(3, Math.floor(words/15)));
+    let vocabScore = Math.min(5, Math.floor(words/30)+1);
+    let org = Math.min(5, Math.floor(words/40)+1);
+    const total = grammar + vocabScore + org;
+    document.getElementById('writingFeedback').innerHTML = `<div><strong>Self-mark</strong><p>Words: ${words}</p><p>Grammar: ${grammar}/10 — Vocab range: ${vocabScore}/5 — Organisation: ${org}/5</p><p><strong>Total (approx): ${total}/20</strong></p></div>`;
+  }
+  // clear progress
+  if(e.target.id==='clearProgress'){
+    if(confirm('Clear all saved progress? This cannot be undone.')){
+      localStorage.removeItem('igcseFR_completed');
+      localStorage.removeItem('igcseFR_quiz');
+      state.completedTasks = {}; state.quizResults = {};
+      updateProgressSummary();
+      showSection('progress');
+    }
+  }
+  // shuffle vocab quiz button
+  if(e.target.id==='shuffleVocab'){
+    alert('Shuffle Quiz: practice speaking each word aloud. (Feature to add: interactive SRS)');
+  }
+});
+
+/* --- Initial render --- */
+showSection('dashboard');
+renderToday();
+renderMiniQuiz();
+updateProgressSummary();
+
+/* --- mark checkboxes for today (simple) --- */
+document.addEventListener('change', (e)=>{
+  if(e.target.matches('#todayTasks input[type="checkbox"]')){
+    const day = e.target.dataset.day;
+    if(e.target.checked) state.completedTasks[day] = true;
+    else delete state.completedTasks[day];
+    localStorage.setItem('igcseFR_completed', JSON.stringify(state.completedTasks));
+    updateProgressSummary();
+  }
+});
+</script>
+</body>
+</html>
